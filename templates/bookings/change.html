@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Change booking {{ b.reference }} | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap auth-card">
+  <h1 class="h1-sm">Request a change</h1>
+  <p class="lead-sm">{{ b.reference }}: now {{ b.date|date:"l j F Y" }}, {{ b.session.name }}.</p>
+  {% if open_request %}<p class="msg">You already asked to move to {{ open_request.requested_date|date:"l j F" }}, {{ open_request.requested_session.name }}. We will reply shortly.</p>
+  {% elif not pol.can_request_reschedule %}<p class="msg msg-error">{% if not pol.live %}This booking cannot be changed.{% elif b.status == "RESERVED" %}Please pay your deposit first, or cancel and book a new slot.{% else %}Changes must be requested at least {{ pol.reschedule_hours }} hours before your appointment. Please contact us.{% endif %}
+    {% if biz.whatsapp_link %} <a class="link-gold" href="{{ biz.whatsapp_link }}" target="_blank" rel="noopener">Chat on WhatsApp</a>{% endif %}</p>
+  {% else %}
+  <p class="help">Your appointment stays where it is until Kitty approves the new time. A different session may change the price (night sessions cost more).</p>
+  <form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-solid btn-block" data-once-text="Sending...">Send request</button></form>
+  {% endif %}
+  <p class="auth-alt"><a class="link-gold" href="{% url 'bookings:detail' b.reference %}">Back to my booking</a></p>
+</div></section>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/booking.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if obj %}Edit{% else %}New{% endif %} service{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/focus.js' %}" defer></script>{% endblock %}
+{% block content %}
+<p><a class="link-gold" href="{% url 'dashboard:services' %}">&larr; Services</a></p>
+<h1>{% if obj %}Edit {{ obj.name }}{% else %}Add a service{% endif %}</h1>
+<div class="panel" style="max-width:640px"><form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  {% include "dashboard/_focus_picker.html" with ratio="43" current_image=obj.image.url|default:"" %}
+  {% if obj %}<p class="help">Price changes apply to new bookings only. Existing bookings keep the price they were made at.</p>{% endif %}
+  <button class="btn btn-solid" data-once-text="Saving...">Save service</button></form></div>
+{% endblock %}

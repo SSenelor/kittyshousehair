@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}My account | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <h1 class="h1-sm">Hello, {{ user.first_name|default:"there" }}</h1>
+  <div class="account-grid">
+  <div>
+    <h2 class="sub-h">Upcoming appointments</h2>
+    {% for b in upcoming %}<article class="appt"><div><strong>{{ b.service.name }}</strong><br>{{ b.date|date:"l j F Y" }}, {{ b.session.name }} from {{ b.session.start_time|time:"g:i A" }}<br>
+      <small>{{ b.reference }}{% if b.balance_due %} &middot; balance {{ b.balance_due|money }}{% endif %}</small></div>
+      <div class="appt-side"><span class="badge st-{{ b.status|lower }}">{{ b.get_status_display }}</span><a class="link-gold" href="{% url 'bookings:detail' b.reference %}">{% if b.status == "RESERVED" %}Pay deposit{% else %}Details{% endif %}</a></div></article>
+    {% empty %}<p class="empty">No upcoming appointments. <a class="link-gold" href="{% url 'bookings:start' %}">Book one</a></p>{% endfor %}
+    {% if owing %}<p class="help"><strong>Outstanding balance across upcoming bookings: {{ total_owing|money }}</strong> (payable by your appointment).</p>{% endif %}
+
+    <h2 class="sub-h">Past appointments</h2>
+    {% for b in past %}<article class="appt"><div><strong>{{ b.service.name }}</strong><br>{{ b.date|date:"j M Y" }}, {{ b.session.name }}<br><small>{{ b.reference }}</small></div>
+      <div class="appt-side"><span class="badge st-{{ b.status|lower }}">{{ b.get_status_display }}</span>
+        {% if b.status == "COMPLETED" and b.pk not in reviewed %}<a class="link-gold" href="{% url 'bookings:review' b.reference %}">Leave a review</a>{% else %}<a class="link-gold" href="{% url 'bookings:detail' b.reference %}">Details</a>{% endif %}</div></article>
+    {% empty %}<p class="empty">Nothing yet.</p>{% endfor %}
+
+    <h2 class="sub-h">Payment history</h2>
+    {% if payments %}<div class="table-scroll"><table class="grid-table"><thead><tr><th>Date</th><th>Booking</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+      {% for p in payments %}<tr><td>{{ p.paid_at|date:"j M Y" }}</td><td><a class="link-gold" href="{% url 'bookings:detail' p.booking.reference %}">{{ p.booking.reference }}</a></td><td>{{ p.reference }}</td>
+        <td>{% if p.status == "VERIFIED" %}{{ p.counted_amount|money }}{% else %}{{ p.amount|money }}{% endif %}</td><td><span class="pill ps-{{ p.status|lower }}">{{ p.get_status_display }}</span></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="empty">No payments yet.</p>{% endif %}
+
+    <h2 class="sub-h">My details</h2>
+    <form method="post" novalidate style="max-width:480px">{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-solid" type="submit">Save changes</button></form>
+    <p class="help" style="margin-top:18px">Booked before creating an account? <a class="link-gold" href="{% url 'bookings:lookup' %}">Find your booking</a> with its reference and it will be added here.</p>
+  </div>
+  <aside class="side-card">
+    {% if user.is_staff %}<a class="btn btn-solid btn-block dash-link" href="{% url 'dashboard:home' %}">Open the dashboard</a>{% endif %}
+    <h2>Loyalty points</h2>
+    <p class="code">{{ profile.loyalty_balance }}</p>
+    <p class="help">Worth {{ points_worth|money }}. Earn points on every completed appointment and use them at checkout (up to half the price).</p>
+    {% for t in loyalty %}<p class="help">{{ t.created_at|date:"j M" }}: <strong>{{ t.points|stringformat:"+d" }}</strong> {{ t.get_reason_display }}</p>{% endfor %}
+    <h2>Your referral code</h2>
+    <p class="code">{{ profile.referral_code }}</p>
+    <p class="help">Share this link: {{ request.scheme }}://{{ request.get_host }}{% url 'accounts:register' %}?ref={{ profile.referral_code }}. You earn {{ biz_ref_bonus }} points when a friend completes their first appointment.</p>
+    <h2>Signed in as</h2><p>{{ user.email }}</p>
+    <a class="link-gold" href="{% url 'accounts:password_change' %}">Change password</a>
+    <form method="post" action="{% url 'accounts:logout' %}" class="logout">{% csrf_token %}<button class="btn btn-ghost btn-small" type="submit">Log out</button></form>
+  </aside></div>
+</div></section>
+{% endblock %}

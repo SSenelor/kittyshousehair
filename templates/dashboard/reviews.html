@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block title %}Reviews{% endblock %}
+{% block content %}
+<h1>Reviews</h1>
+<h2 class="sub-h" style="margin-top:0">Waiting for approval</h2>
+{% for r in pending %}<div class="panel"><p class="row-line"><strong>{{ r.rating|stars }}</strong> {{ r.user.first_name|default:r.user.email }}, {{ r.booking.service.name }} <small>{{ r.created_at|date:"j M Y" }}</small></p><p>{{ r.comment|linebreaksbr }}</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><button class="btn btn-solid btn-small" name="action" value="publish">Publish on website</button>
+  <button class="btn btn-danger btn-small" name="action" value="delete" data-confirm="Delete this review?">Delete</button></form></div>
+{% empty %}<p class="empty">Nothing waiting.</p>{% endfor %}
+<h2 class="sub-h">Published</h2>
+{% for r in published %}<div class="panel"><p class="row-line"><strong>{{ r.rating|stars }}</strong> {{ r.user.first_name|default:r.user.email }}, {{ r.booking.service.name }}</p><p>{{ r.comment|linebreaksbr }}</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><button class="btn btn-ghost btn-small" name="action" value="unpublish">Unpublish</button></form></div>
+{% empty %}<p class="empty">No published reviews.</p>{% endfor %}
+{% endblock %}

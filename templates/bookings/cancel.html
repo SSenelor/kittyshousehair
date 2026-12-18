@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Cancel booking {{ b.reference }} | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap auth-card">
+  <h1 class="h1-sm">Cancel {{ b.reference }}</h1>
+  <p class="lead-sm">{{ b.service.name }}, {{ b.date|date:"l j F Y" }}, {{ b.session.name }}.</p>
+  {% if not pol.live %}<p class="msg msg-error">This booking can no longer be cancelled.</p>
+  {% else %}
+    {% if pol.can_cancel_now %}
+      <p>This will cancel your booking and release the slot straight away.{% if paid %} You have paid {{ paid|money }}; we will contact you about it in line with our cancellation policy.{% endif %}</p>
+    {% elif pol.can_request_cancel %}
+      <p class="msg">{% if pol.within_window %}Your appointment is inside our {{ pol.cancel_hours }}-hour cancellation window.{% else %}You have a payment waiting to be verified.{% endif %} We cannot cancel it automatically, but you can send a request and Kitty will reply shortly. Your booking stays as it is until then.</p>
+    {% else %}<p class="msg msg-error">This appointment has already started or passed.</p>{% endif %}
+    {% if pol.can_cancel_now or pol.can_request_cancel %}
+    <form method="post" novalidate>{% csrf_token %}
+      <div class="field"><label for="reason">Reason (optional)</label><textarea id="reason" name="reason" rows="3" maxlength="500"></textarea></div>
+      <button class="btn btn-solid btn-block" data-once-text="Sending...">{% if pol.can_cancel_now %}Cancel my booking{% else %}Send cancellation request{% endif %}</button>
+    </form>{% endif %}
+  {% endif %}
+  <p class="auth-alt"><a class="link-gold" href="{% url 'bookings:detail' b.reference %}">Back to my booking</a></p>
+</div></section>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/booking.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Create an account | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap auth-card">
+  <h1 class="h1-sm">Create your account</h1>
+  <p class="lead-sm">An account lets you book, track payments and see your appointment history.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "partials/form_fields.html" %}
+    <button class="btn btn-solid btn-block" type="submit">Create account</button>
+  </form>
+  <p class="auth-alt">Already registered? <a class="link-gold" href="{% url 'accounts:login' %}">Log in</a></p>
+</div></section>
+{% endblock %}

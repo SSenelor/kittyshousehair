@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block content %}
+<h1>Overview</h1>
+{% if s.to_verify %}<p class="alert-line"><a href="{% url 'dashboard:payments' %}"><strong>{{ s.to_verify }}</strong> payment{{ s.to_verify|pluralize }} waiting for verification{% if s.overdue_verifications %} ({{ s.overdue_verifications }} waiting over 12 hours){% endif %}</a></p>{% endif %}
+<div class="cards">
+  <div class="card"><h2>Today's bookings</h2><p class="num">{{ s.today }}</p></div>
+  <div class="card"><h2>Upcoming</h2><p class="num">{{ s.upcoming }}</p></div>
+  <div class="card"><h2>Pending</h2><p class="num">{{ s.pending }}</p></div>
+  <div class="card"><h2>Confirmed</h2><p class="num">{{ s.confirmed }}</p></div>
+  <div class="card"><h2>Cancelled</h2><p class="num">{{ s.cancelled }}</p></div>
+  <div class="card"><h2>Total bookings</h2><p class="num">{{ s.total }}</p><small class="help">excluding expired holds</small></div>
+  <div class="card"><h2>Payments to verify</h2><p class="num">{{ s.to_verify }}</p></div>
+  <div class="card"><h2>Total revenue (verified)</h2><p class="num sm">{{ s.revenue|money_short }}</p></div>
+  <div class="card"><h2>Outstanding balances</h2><p class="num sm">{{ s.outstanding|money_short }}</p><small class="help">confirmed and completed bookings</small></div>
+</div>
+<div class="two-col">
+  <div class="panel"><h2>Bookings requested, last 30 days</h2>{{ chart_bookings }}</div>
+  <div class="panel"><h2>Verified revenue by month</h2>{{ chart_revenue }}</div>
+</div>
+<div class="two-col">
+  <div class="panel"><h2>Today</h2>
+    {% for b in s.todays_bookings %}<p class="row-line"><strong>{{ b.session.start_time|time:"g:i A" }}</strong> {{ b.customer_name }}, {{ b.service.name }} <a class="link-gold" href="{% url 'dashboard:booking' b.reference %}">{{ b.reference }}</a> <span class="pill">{{ b.get_status_display }}</span></p>
+    {% empty %}<p class="empty">No appointments today.</p>{% endfor %}</div>
+  <div class="panel"><h2>Recent customers</h2>
+    {% for u in s.recent_customers %}<p class="row-line"><a class="link-gold" href="{% url 'dashboard:customer' u.pk %}">{{ u.get_full_name|default:u.email }}</a> <small>{{ u.date_joined|date:"j M Y" }}</small></p>
+    {% empty %}<p class="empty">No customers yet.</p>{% endfor %}</div>
+</div>
+{% endblock %}

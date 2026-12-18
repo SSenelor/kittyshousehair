@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<h1>Customers</h1>
+<form method="get" class="filter-row" style="max-width:640px;margin-bottom:18px"><input type="search" name="q" value="{{ q }}" placeholder="Name, email or phone"><label class="chk"><input type="checkbox" name="repeat" value="1" {% if repeat %}checked{% endif %}> Repeat customers</label><button class="btn btn-ghost btn-small">Search</button></form>
+<div class="panel table-scroll"><table class="grid-table"><thead><tr><th>Customer</th><th>Phone</th><th>Joined</th><th>Bookings</th><th></th></tr></thead><tbody>
+  {% for u in page %}<tr><td><strong>{{ u.get_full_name|default:u.email }}</strong>{% if u.n_done >= 2 %} <span class="pill">Repeat</span>{% endif %}<br><small>{{ u.email }}</small></td><td>{{ u.profile.phone|default:"-" }}</td>
+    <td>{{ u.date_joined|date:"j M Y" }}</td><td>{{ u.n_bookings }}</td><td><a class="link-gold" href="{% url 'dashboard:customer' u.pk %}">Open</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="empty">No customers found.</td></tr>{% endfor %}</tbody></table></div>
+{% include "dashboard/_pager.html" %}
+<p class="help">Customers who booked as guests without an account appear in the Bookings list only.</p>
+{% endblock %}

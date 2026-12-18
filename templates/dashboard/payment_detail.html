@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block title %}Payment {{ p.reference }}{% endblock %}
+{% block content %}
+<p><a class="link-gold" href="{% url 'dashboard:payments' %}">&larr; Payment queue</a></p>
+<h1>Payment {{ p.reference }} <span class="pill ps-{{ p.status|lower }}">{{ p.get_status_display }}</span></h1>
+<div class="two-col">
+  <div>
+    <div class="panel"><h2>Payment submitted</h2>
+      <dl class="kv">
+        <dt>Customer</dt><dd>{{ b.customer_name }} ({{ b.customer_phone }}, {{ b.customer_email }})</dd>
+        <dt>Booking</dt><dd><a class="link-gold" href="{% url 'dashboard:booking' b.reference %}">{{ b.reference }}</a> ({{ b.get_status_display }})</dd>
+        <dt>Service</dt><dd>{{ b.service.name }}, {{ b.date|date:"D j M Y" }}, {{ b.session.name }}</dd>
+        <dt>Method</dt><dd>{{ p.get_method_display }}</dd>
+        <dt>Reference</dt><dd><strong>{{ p.reference }}</strong>{% if p.payer_name %} (name: {{ p.payer_name }}){% endif %}</dd>
+        <dt>Amount declared</dt><dd><strong>{{ p.amount|money }}</strong></dd>
+        <dt>Paid on</dt><dd>{{ p.paid_at|date:"j M Y, g:i A" }}</dd>
+        <dt>Booking total</dt><dd>{{ b.total_amount|money }} (deposit {{ b.deposit_required|money }})</dd>
+        <dt>Verified so far</dt><dd>{{ b.amount_paid|money }} &middot; balance {{ b.balance_due|money }}</dd>
+        {% if p.status == "VERIFIED" %}<dt>Verified</dt><dd>{{ p.counted_amount|money }} by {{ p.verified_by|default:"staff" }} on {{ p.verified_at|date:"j M Y, g:i A" }}. Receipt {{ p.receipt_number }}</dd>{% endif %}
+        {% if p.admin_message %}<dt>Last message</dt><dd>{{ p.admin_message }}</dd>{% endif %}
+      </dl></div>
+    <div class="panel evidence"><h2>Payment evidence</h2>
+      {% if p.evidence %}<a href="{% url 'payments:evidence' p.pk %}" target="_blank"><img src="{% url 'payments:evidence' p.pk %}" alt="Payment evidence uploaded by the customer"></a>{% else %}<p class="empty">The customer did not upload evidence.</p>{% endif %}</div>
+    {% if history %}<div class="panel"><h2>Decision history</h2><table class="grid-table"><tbody>
+      {% for h in history %}<tr><td>{{ h.created_at|date:"j M Y, g:i A" }}</td><td>{{ h.get_action_display }}{% if h.amount_confirmed %} ({{ h.amount_confirmed|money }}){% endif %}</td><td>{{ h.admin|default:"-" }}</td><td>{{ h.reason }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  </div>
+  <div>
+    {% if open %}
+    <div class="action-card"><h3>Verify payment</h3>
+      <p class="help">Check the amount in your MoMo or bank records first. Enter what you actually received.</p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="verify">{% include "partials/form_fields.html" with form=verify_form %}
+        <button class="btn btn-solid" type="submit" data-once-text="Verifying...">Verify payment</button></form></div>
+    <div class="action-card"><h3>Reject payment</h3>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="reject">{% include "partials/form_fields.html" with form=reject_form %}
+        <button class="btn btn-danger" type="submit">Reject and notify customer</button></form></div>
+    {% if p.status == "PENDING" %}<div class="action-card"><h3>Request more information</h3>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="info">{% include "partials/form_fields.html" with form=info_form %}
+        <button class="btn btn-ghost" type="submit">Ask the customer</button></form></div>{% endif %}
+    {% else %}<div class="action-card"><p>This payment has been processed.</p>
+      {% if p.status == "VERIFIED" %}<a class="link-gold" href="{% url 'payments:receipt' b.reference p.pk %}" target="_blank">Open receipt (PDF)</a>{% endif %}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% endblock %}

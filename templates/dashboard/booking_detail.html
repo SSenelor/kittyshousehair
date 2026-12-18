@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block title %}Booking {{ b.reference }}{% endblock %}
+{% block content %}
+<p><a class="link-gold" href="{% url 'dashboard:bookings' %}">&larr; All bookings</a></p>
+<h1>{{ b.reference }} <span class="badge st-{{ b.status|lower }}">{{ b.get_status_display }}</span></h1>
+{% if open_payments %}<p class="alert-line"><a href="{% url 'dashboard:payments' %}">{{ open_payments }} payment{{ open_payments|pluralize }} on this booking waiting for review</a></p>{% endif %}
+<div class="two-col"><div>
+  <div class="panel"><h2>Booking</h2><dl class="kv">
+    <dt>Customer</dt><dd>{% if b.customer %}<a class="link-gold" href="{% url 'dashboard:customer' b.customer_id %}">{{ b.customer_name }}</a>{% else %}{{ b.customer_name }} (guest){% endif %}<br>{{ b.customer_phone }}<br>{{ b.customer_email }}</dd>
+    <dt>Service</dt><dd>{{ b.service.name }} (about {{ b.service.duration_display }})</dd>
+    <dt>When</dt><dd>{{ b.date|date:"l j F Y" }}, {{ b.session.name }} from {{ b.session.start_time|time:"g:i A" }}</dd>
+    <dt>Where</dt><dd>{% if b.location_type == "HOME" %}Home: {{ b.home_address }}, {{ b.home_area }}{% if b.home_directions %}<br>{{ b.home_directions }}{% endif %}{% if b.home_map_link %}<br><a class="link-gold" href="{{ b.home_map_link }}" target="_blank" rel="noopener">Open map</a>{% endif %}{% if b.home_contact_phone %}<br>Contact: {{ b.home_contact_phone }}{% endif %}{% else %}Salon{% endif %}</dd>
+    {% if b.notes %}<dt>Requests</dt><dd>{{ b.notes|linebreaksbr }}</dd>{% endif %}
+    {% if b.status == "RESERVED" and b.reserved_until %}<dt>Hold ends</dt><dd>{{ b.reserved_until|date:"j M, g:i A" }}</dd>{% endif %}
+    {% if b.status == "CANCELLED" %}<dt>Cancelled</dt><dd>{{ b.cancelled_at|date:"j M Y, g:i A" }}: {{ b.cancellation_reason }}</dd>{% endif %}
+    <dt>Money</dt><dd>Base {{ b.base_price|money }}{% if b.night_surcharge %} + night {{ b.night_surcharge|money }}{% endif %}{% if b.home_surcharge %} + home {{ b.home_surcharge|money }}{% endif %}{% if b.discount %} - discount {{ b.discount|money }}{% endif %}<br>
+      Total <strong>{{ b.total_amount|money }}</strong> &middot; deposit {{ b.deposit_required|money }} &middot; paid {{ b.amount_paid|money }} &middot; <strong>balance {{ b.balance_due|money }}</strong>{% if b.balance_due == 0 and b.amount_paid %} (paid in full){% endif %}</dd>
+  </dl></div>
+  <div class="panel"><h2>Payment history</h2><div class="table-scroll"><table class="grid-table">
+    <thead><tr><th>Reference</th><th>Amount</th><th>Status</th><th>By</th><th></th></tr></thead><tbody>
+    {% for p in payments %}<tr><td>{{ p.reference }}<br><small>{{ p.get_method_display }}, {{ p.paid_at|date:"j M Y" }}</small></td>
+      <td>{% if p.status == "VERIFIED" %}{{ p.counted_amount|money }}{% else %}{{ p.amount|money }}{% endif %}</td>
+      <td><span class="pill ps-{{ p.status|lower }}">{{ p.get_status_display }}</span></td><td>{{ p.verified_by|default:"-" }}{% if p.recorded_by_staff %}<br><small>recorded by staff</small>{% endif %}</td>
+      <td><a class="link-gold" href="{% url 'dashboard:payment' p.pk %}">Open</a></td></tr>
+    {% empty %}<tr><td colspan="5" class="empty">No payments yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  {% if change_requests %}<div class="panel"><h2>Customer requests</h2>{% for r in change_requests %}<p class="row-line"><strong>{{ r.get_kind_display }}</strong> ({{ r.get_state_display }}) {{ r.message }}</p>{% endfor %}</div>{% endif %}
+</div>
+<div>
+  {% if can_confirm %}<div class="action-card"><h3>Confirm booking</h3><p class="help">The deposit has been verified.</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="confirm"><button class="btn btn-solid">Confirm booking</button></form></div>{% endif %}
+  {% if live %}
+  <div class="action-card"><h3>Record a payment received</h3>
+    <p class="help">For cash or transfers already received. Counts immediately and is logged under your name.</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="record">{% include "partials/form_fields.html" with form=form %}
+      <button class="btn btn-solid" data-once-text="Saving...">Record payment</button></form></div>
+  <div class="action-card"><h3>Reschedule</h3>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="reschedule">{% include "partials/form_fields.html" with form=resched_form %}
+      <button class="btn btn-ghost">Reschedule and notify</button></form></div>
+  {% endif %}
+  {% if can_complete %}<div class="action-card"><h3>Mark completed</h3><form method="post">{% csrf_token %}<input type="hidden" name="action" value="complete"><button class="btn btn-ghost">Appointment done</button></form></div>{% endif %}
+  <div class="action-card"><h3>Internal notes</h3>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="note">{% include "partials/form_fields.html" with form=note_form %}<button class="btn btn-ghost btn-small">Save notes</button></form></div>
+  {% if live %}<div class="action-card"><h3>Cancel booking</h3>
+    <p class="help">Releases the slot and emails the customer.{% if b.amount_paid %} The customer has paid {{ b.amount_paid|money }}: arrange any refund yourself.{% endif %}{% if open_payments %} Review the pending payment(s) too.{% endif %}</p>
+    <form method="post" data-confirm="Cancel this booking?">{% csrf_token %}<input type="hidden" name="action" value="cancel">{% include "partials/form_fields.html" with form=cancel_form %}
+      <button class="btn btn-danger">Cancel booking</button></form></div>{% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,7 @@
+Hello,
+
+Use the link below to choose a new password for your Kitty's House account:
+
+{{ protocol }}://{{ domain }}{% url 'accounts:password_reset_confirm' uidb64=uid token=token %}
+
+If you did not ask for this, you can ignore this email.

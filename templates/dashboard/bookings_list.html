@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<h1>Bookings</h1>
+<form method="get" class="panel filter-grid">{% for f in form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+  <div class="field"><label>&nbsp;</label><button class="btn btn-solid btn-small">Filter</button> <a class="link-gold" href="{% url 'dashboard:bookings' %}">Clear</a></div></form>
+<div class="panel table-scroll"><table class="grid-table">
+  <thead><tr><th>Reference</th><th>Customer</th><th>Service</th><th>When</th><th>Where</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead><tbody>
+  {% for b in page %}<tr><td><a class="link-gold" href="{% url 'dashboard:booking' b.reference %}">{{ b.reference }}</a></td>
+    <td>{{ b.customer_name }}<br><small>{{ b.customer_phone }}</small></td><td>{{ b.service.name }}</td>
+    <td>{{ b.date|date:"D j M Y" }}<br><small>{{ b.session.name }}</small></td><td>{% if b.location_type == "HOME" %}Home{% else %}Salon{% endif %}</td>
+    <td>{{ b.total_amount|money_short }}</td><td>{{ b.paid|money_short }}</td><td><span class="badge st-{{ b.status|lower }}">{{ b.get_status_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="8" class="empty">No bookings match.</td></tr>{% endfor %}</tbody></table></div>
+{% include "dashboard/_pager.html" %}
+{% endblock %}

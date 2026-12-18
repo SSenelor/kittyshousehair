@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Services and prices | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h1 class="h1-sm">Services and prices</h1>
+      <p>Prices are for salon service in Ghana Cedis. Night sessions and home visits add an itemised fee when you book.</p></div>
+    <form class="filters" method="get">
+      <div class="chips" role="group" aria-label="Category">
+        <a class="chip{% if not active_category %} on{% endif %}" href="?{% if q %}q={{ q|urlencode }}{% endif %}">All</a>
+        {% for c in categories %}<a class="chip{% if c.slug == active_category %} on{% endif %}" href="?category={{ c.slug }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ c.name }}</a>{% endfor %}
+      </div>
+      <div class="filter-row">
+        <input type="search" name="q" value="{{ q }}" placeholder="Search styles" aria-label="Search styles">
+        <select name="sort" aria-label="Sort by">
+          <option value="name"{% if sort == "name" %} selected{% endif %}>Name</option>
+          <option value="price_low"{% if sort == "price_low" %} selected{% endif %}>Price: low to high</option>
+          <option value="price_high"{% if sort == "price_high" %} selected{% endif %}>Price: high to low</option>
+        </select>
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+        <button class="btn btn-ghost btn-small" type="submit">Apply</button>
+      </div>
+    </form>
+    {% if services %}
+    <div class="grid-services">{% for s in services %}{% include "partials/service_card.html" %}{% endfor %}</div>
+    {% else %}
+    <p class="empty">No styles match your search. <a class="link-gold" href="{% url 'catalog:list' %}">Clear filters</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

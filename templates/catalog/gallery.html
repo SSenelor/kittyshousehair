@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Gallery | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <div class="section-head"><h1 class="h1-sm">Gallery</h1><p>A look at completed styles.</p></div>
+  {% if categories %}<div class="chips" role="group" aria-label="Category">
+    <a class="chip{% if not active_category %} on{% endif %}" href="{% url 'catalog:gallery' %}">All</a>
+    {% for c in categories %}<a class="chip{% if c.slug == active_category %} on{% endif %}" href="?category={{ c.slug }}">{{ c.name }}</a>{% endfor %}
+  </div>{% endif %}
+  {% if images %}
+  <div class="grid-gallery">{% for g in images %}<figure><img src="{{ g.image.url }}" style="{{ g.focus_css }}" alt="{{ g.caption|default:'Completed hairstyle' }}" loading="lazy">{% if g.caption %}<figcaption>{{ g.caption }}</figcaption>{% endif %}</figure>{% endfor %}</div>
+  {% else %}<p class="empty">Photos of our work are coming soon. Follow us on social media to see the latest styles.</p>{% endif %}
+</div></section>
+{% endblock %}

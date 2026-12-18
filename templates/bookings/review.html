@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Leave a review | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap auth-card">
+  <h1 class="h1-sm">How was your visit?</h1>
+  <p class="lead-sm">{{ b.service.name }} on {{ b.date|date:"j F Y" }}.</p>
+  <form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-solid btn-block">Submit review</button></form>
+  <p class="help">Reviews are checked before they appear on the website.</p>
+</div></section>
+{% endblock %}

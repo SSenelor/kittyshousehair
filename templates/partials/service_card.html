@@ -1,0 +1,16 @@
+{% load static ui %}
+<article class="service-card">
+  <div class="service-media">
+    {% if s.image %}<img src="{{ s.image.url }}" style="{{ s.focus_css }}" alt="{{ s.name }}" loading="lazy">
+    {% else %}<img class="placeholder-mark" src="{% static 'img/logo-mark.png' %}" alt="" loading="lazy">{% endif %}
+  </div>
+  <div class="service-body">
+    <p class="service-cat">{{ s.category.name }}</p>
+    <h3>{{ s.name }}</h3>
+    {% if s.description %}<p class="service-desc">{{ s.description|truncatechars:110 }}</p>{% endif %}
+    <div class="service-foot">
+      <p class="price">{{ s.price|money_short }}<span>{{ s.duration_display }}</span></p>
+      <a class="link-gold" href="{% url 'bookings:start' %}?service={{ s.slug }}">Book this style</a>
+    </div>
+  </div>
+</article>

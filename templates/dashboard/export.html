@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Export{% endblock %}
+{% block content %}
+<h1>Export data</h1>
+<div class="panel" style="max-width:560px"><form method="get">{% include "partials/form_fields.html" %}<button class="btn btn-solid">Download</button></form>
+  <p class="help">Exports contain customer personal data. Keep the files safe and delete them when you are done. Every export is recorded in the audit log.</p></div>
+{% endblock %}

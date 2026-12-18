@@ -1,0 +1,9 @@
+Django>=5.2,<5.3
+Pillow>=10.0
+python-dotenv>=1.0
+whitenoise>=6.6
+reportlab>=4.0          # PDF receipts and confirmations
+openpyxl>=3.1           # Excel export
+psycopg[binary]>=3.1    # PostgreSQL driver (production)
+gunicorn>=22.0; sys_platform != "win32"   # Linux production server
+waitress>=3.0; sys_platform == "win32"    # Windows production server

@@ -1,0 +1,9 @@
+{% extends "bookings/wizard_base.html" %}
+{% block step %}
+<h1 class="h1-sm">Your details</h1>
+{% if not user.is_authenticated %}<p class="lead-sm">Have an account? <a class="link-gold" href="{% url 'accounts:login' %}?next={% url 'bookings:details' %}">Log in</a> to fill this in for you.</p>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <div class="step-actions"><a class="link-gold" href="{% url 'bookings:session' %}">Back</a><button class="btn btn-solid" type="submit">Review booking</button></div>
+</form>
+{% endblock %}

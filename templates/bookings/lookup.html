@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Find my booking | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap auth-card">
+  <h1 class="h1-sm">Find your booking</h1>
+  <p class="lead-sm">Enter your booking reference and the email or phone number you booked with.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button class="btn btn-solid btn-block" type="submit">Find booking</button>
+  </form>
+</div></section>
+{% endblock %}

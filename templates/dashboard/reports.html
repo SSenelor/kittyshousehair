@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Booking analytics</h1>
+<form method="get" class="panel filter-grid">{% for f in form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}<div class="field"><label>&nbsp;</label><button class="btn btn-solid btn-small">Update</button></div></form>
+<p class="help">Showing {{ d0|date:"j M Y" }} to {{ d1|date:"j M Y" }}. Bookings are counted by appointment date, money by the date it was verified.</p>
+<div class="cards">
+  <div class="card"><h2>Verified revenue</h2><p class="num sm">{{ d.revenue|money_short }}</p></div>
+  <div class="card"><h2>New customers</h2><p class="num">{{ d.new_total }}</p></div>
+  <div class="card"><h2>Repeat customer rate</h2><p class="num">{{ d.repeat_rate }}%</p><small class="help">{{ d.repeat }} of {{ d.customers }} customers have 2+ confirmed bookings</small></div>
+  <div class="card"><h2>Cancellation rate</h2><p class="num">{{ d.cancel_rate }}%</p><small class="help">{{ d.cancelled }} of {{ d.considered }} bookings (expired holds excluded)</small></div>
+</div>
+<div class="two-col"><div class="panel"><h2>Monthly revenue</h2>{{ charts.revenue }}</div><div class="panel"><h2>New customers</h2>{{ charts.customers }}</div></div>
+<div class="two-col">
+  <div class="panel"><h2>Most popular hairstyles</h2><table class="grid-table"><tbody>{% for r in d.popular %}<tr><td>{{ r.service__name }}</td><td>{{ r.n }} booking{{ r.n|pluralize }}</td></tr>{% empty %}<tr><td class="empty">No data.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="panel"><h2>Most profitable services</h2><table class="grid-table"><tbody>{% for r in d.profitable %}<tr><td>{{ r.booking__service__name }}</td><td>{{ r.total|money_short }}</td><td><small>{{ r.n }} booking{{ r.n|pluralize }}</small></td></tr>{% empty %}<tr><td class="empty">No data.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+<div class="two-col">
+  <div class="panel"><h2>Morning, afternoon and night</h2><table class="grid-table"><tbody>{% for name, n in d.sessions.items %}<tr><td>{{ name }}</td><td>{{ n }}</td></tr>{% empty %}<tr><td class="empty">No data.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="panel"><h2>Salon versus home service</h2><table class="grid-table"><thead><tr><th></th><th>Bookings</th><th>Verified revenue</th></tr></thead><tbody>
+    <tr><td>Salon</td><td>{{ d.locations.SALON|default:0 }}</td><td>{{ d.loc_rev.SALON|default:0|money_short }}</td></tr>
+    <tr><td>Home</td><td>{{ d.locations.HOME|default:0 }}</td><td>{{ d.loc_rev.HOME|default:0|money_short }}</td></tr></tbody></table></div>
+</div>
+{% endblock %}

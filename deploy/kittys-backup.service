@@ -1,0 +1,9 @@
+# /etc/systemd/system/kittys-backup.service
+[Unit]
+Description=Kitty's House nightly backup
+[Service]
+Type=oneshot
+User=kitty
+WorkingDirectory=/srv/kittys_house
+EnvironmentFile=/srv/kittys_house/.env
+ExecStart=/srv/kittys_house/.venv/bin/python manage.py backup_db

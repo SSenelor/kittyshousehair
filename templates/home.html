@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block content %}
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Your hair fantasy<br>is my art</h1>
+      <p class="lead">Braids, weaves, colour and care by Kitty. Choose your style, pick a morning, afternoon or night session, and secure it with a part payment.</p>
+      <div class="cta-row">
+        <a class="btn btn-solid" href="{% url 'bookings:start' %}">Book an appointment</a>
+        <a class="btn btn-ghost" href="#services">See styles and prices</a>
+      </div>
+      <ul class="hero-facts">
+        <li>Salon or home service</li>
+        <li>Part payment secures your slot</li>
+        <li>Monday to Saturday</li>
+      </ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <img src="{% static 'img/logo-mark.png' %}" alt="" width="676" height="881">
+    </div>
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Featured styles</h2>
+      <p>Prices shown are for salon service. Night sessions and home visits add a clear, itemised fee at checkout.</p>
+    </div>
+    {% if featured_services %}
+    <div class="grid-services">
+      {% for s in featured_services %}{% include "partials/service_card.html" %}{% endfor %}
+    </div>
+    <p class="more"><a class="link-gold" href="{% url 'catalog:list' %}">See every service</a></p>
+    {% else %}
+    <p class="empty">Our service menu is being updated. Please check back shortly or message us on WhatsApp.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if popular_services %}
+<section class="section tint">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Most booked</h2>
+      <p>The styles our clients return for.</p>
+    </div>
+    <div class="grid-services grid-4">
+      {% for s in popular_services %}{% include "partials/service_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>How booking works</h2>
+      <p>Your slot is held while you pay, and confirmed once we have verified your deposit.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Choose a style</h3><p>Pick the service you want and see the price and time it takes.</p></li>
+      <li><h3>Salon or home</h3><p>Visit the salon, or have Kitty come to you for a small home service fee.</p></li>
+      <li><h3>Pick a day and session</h3><p>Morning, afternoon or night. Only open dates are shown, never Sundays.</p></li>
+      <li><h3>Pay the deposit</h3><p>Send the deposit by Mobile Money or bank transfer and enter your reference.</p></li>
+      <li><h3>Get confirmed</h3><p>We verify your payment and email your confirmation. Pay the balance at your appointment.</p></li>
+    </ol>
+  </div>
+</section>
+
+{% if gallery %}
+<section class="section tint" id="gallery">
+  <div class="wrap">
+    <div class="section-head"><h2>Recent work</h2></div>
+    <div class="grid-gallery">
+      {% for g in gallery %}<figure><img src="{{ g.image.url }}" style="{{ g.focus_css }}" alt="{{ g.caption|default:'Completed hairstyle' }}" loading="lazy">{% if g.caption %}<figcaption>{{ g.caption }}</figcaption>{% endif %}</figure>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if reviews %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2>Kind words from clients</h2></div>
+    <div class="grid-reviews">
+      {% for r in reviews %}
+      <figure class="review">
+        <p class="stars" aria-label="{{ r.rating }} out of 5">{{ r.rating|stars }}</p>
+        <blockquote>{{ r.comment }}</blockquote>
+        <figcaption>{{ r.user.first_name|default:"A client" }}, {{ r.booking.service.name }}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="cta-band">
+  <div class="wrap cta-inner">
+    <h2>Ready for your next look?</h2>
+    <a class="btn btn-light" href="{% url 'bookings:start' %}">Book an appointment</a>
+  </div>
+</section>
+{% endblock %}

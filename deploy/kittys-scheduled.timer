@@ -1,0 +1,8 @@
+# /etc/systemd/system/kittys-scheduled.timer
+[Unit]
+Description=Run Kitty's House scheduled jobs every 5 minutes
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target

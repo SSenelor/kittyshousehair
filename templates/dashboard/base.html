@@ -1,0 +1,38 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Dashboard{% endblock %} | {{ biz.business_name }}</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}"><link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head><body class="dash">
+<header class="dash-bar">
+  <a class="dash-brand" href="{% url 'dashboard:home' %}"><img src="{% static 'img/logo-mark.png' %}" alt="" height="34"> Kitty's House admin</a>
+  <nav class="dash-nav">
+    <a href="{% url 'dashboard:home' %}" {% if nav == "home" %}class="on"{% endif %}>Overview</a>
+    <a href="{% url 'dashboard:bookings' %}" {% if nav == "bookings" %}class="on"{% endif %}>Bookings</a>
+    <a href="{% url 'dashboard:calendar' %}" {% if nav == "calendar" %}class="on"{% endif %}>Calendar</a>
+    <a href="{% url 'dashboard:payments' %}" {% if nav == "payments" %}class="on"{% endif %}>Payments</a>
+    <a href="{% url 'dashboard:requests' %}" {% if nav == "requests" %}class="on"{% endif %}>Requests{% if dash_requests %}<span class="dot">{{ dash_requests }}</span>{% endif %}</a>
+    <a href="{% url 'dashboard:reviews' %}" {% if nav == "reviews" %}class="on"{% endif %}>Reviews{% if dash_reviews %}<span class="dot">{{ dash_reviews }}</span>{% endif %}</a>
+    <a href="{% url 'dashboard:customers' %}" {% if nav == "customers" %}class="on"{% endif %}>Customers</a>
+    {% if dash_owner %}<a href="{% url 'dashboard:services' %}" {% if nav == "services" %}class="on"{% endif %}>Services</a>
+    <a href="{% url 'dashboard:promotions' %}" {% if nav == "promotions" %}class="on"{% endif %}>Promotions</a>
+    <a href="{% url 'dashboard:reports' %}" {% if nav == "reports" %}class="on"{% endif %}>Reports</a>
+    <a href="{% url 'dashboard:export' %}" {% if nav == "export" %}class="on"{% endif %}>Export</a>
+    <a href="{% url 'dashboard:settings' %}" {% if nav == "settings" %}class="on"{% endif %}>Settings</a>
+    <a href="{% url 'dashboard:audit' %}" {% if nav == "audit" %}class="on"{% endif %}>Audit log</a>{% endif %}
+    <a href="{% url 'dashboard:notifications' %}" class="bell{% if nav == "notifications" %} on{% endif %}" aria-label="Notifications">Alerts{% if dash_unread %}<span class="dot">{{ dash_unread }}</span>{% endif %}</a>
+    <a href="{% url 'home' %}">View site</a>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-btn" type="submit">Log out</button></form>
+  </nav>
+</header>
+<main class="dash-main">
+  {% if messages %}{% for m in messages %}<p class="msg msg-{{ m.tags }}">{{ m }}</p>{% endfor %}{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{% static 'js/common.js' %}" defer></script>
+<script src="{% static 'js/booking.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body></html>

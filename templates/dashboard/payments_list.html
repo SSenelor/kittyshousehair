@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block title %}Payment verification{% endblock %}
+{% block content %}
+<h1>Payment verification</h1>
+<div class="tabs">{% for key, label, n in tabs %}<a class="chip{% if key == status %} on{% endif %}" href="?status={{ key }}">{{ label }}<small>{{ n }}</small></a>{% endfor %}</div>
+<form method="get" class="filter-row" style="margin-bottom:18px;max-width:560px"><input type="hidden" name="status" value="{{ status }}"><input type="search" name="q" value="{{ q }}" placeholder="Search name, reference, phone or email"><button class="btn btn-ghost btn-small">Search</button></form>
+<div class="panel table-scroll"><table class="grid-table">
+  <thead><tr><th>Customer</th><th>Booking</th><th>Service</th><th>Payment ref</th><th>Expected</th><th>Declared</th><th>Paid on</th><th>Evidence</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for p in payments %}
+    <tr><td>{{ p.booking.customer_name }}<br><small>{{ p.booking.customer_phone }}</small></td>
+      <td><a class="link-gold" href="{% url 'dashboard:booking' p.booking.reference %}">{{ p.booking.reference }}</a></td>
+      <td>{{ p.booking.service.name }}<br><small>{{ p.booking.date|date:"j M" }}, {{ p.booking.session.name }}</small></td>
+      <td><strong>{{ p.reference }}</strong><br><small>{{ p.get_method_display }}</small></td>
+      <td>{% if p.kind == "DEPOSIT" %}{{ p.booking.deposit_required|money }}<br><small>deposit</small>{% else %}{{ p.booking.balance_due|money }}<br><small>balance</small>{% endif %}</td>
+      <td>{{ p.amount|money }}</td><td>{{ p.paid_at|date:"j M, g:i A" }}</td>
+      <td>{% if p.evidence %}Yes{% else %}No{% endif %}</td>
+      <td><span class="pill ps-{{ p.status|lower }}">{{ p.get_status_display }}</span></td>
+      <td><a class="btn btn-ghost btn-small" href="{% url 'dashboard:payment' p.pk %}">{% if p.status == "PENDING" or p.status == "INFO_REQUESTED" %}Review{% else %}View{% endif %}</a></td></tr>
+  {% empty %}<tr><td colspan="10" class="empty">Nothing here.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

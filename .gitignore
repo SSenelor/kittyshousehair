@@ -1,0 +1,7 @@
+test_db.sqlite3
+.env
+db.sqlite3
+.cache/
+media/
+staticfiles/
+__pycache__/

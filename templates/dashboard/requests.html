@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block title %}Customer requests{% endblock %}
+{% block content %}
+<h1>Customer requests</h1>
+{% for r in open %}<div class="panel"><h2>{{ r.get_kind_display }} request <a class="link-gold" href="{% url 'dashboard:booking' r.booking.reference %}">{{ r.booking.reference }}</a></h2>
+  <dl class="kv"><dt>Customer</dt><dd>{{ r.booking.customer_name }} ({{ r.booking.customer_phone }})</dd>
+    <dt>Booking</dt><dd>{{ r.booking.service.name }}, {{ r.booking.date|date:"D j M Y" }}, {{ r.booking.session.name }} &middot; paid {{ r.booking.amount_paid|money }} of {{ r.booking.total_amount|money }}</dd>
+    {% if r.kind == "RESCHEDULE" %}<dt>Wants</dt><dd><strong>{{ r.requested_date|date:"D j M Y" }}, {{ r.requested_session.name }}</strong></dd>{% endif %}
+    <dt>Message</dt><dd>{{ r.message|default:"(none)" }}</dd><dt>Sent</dt><dd>{{ r.created_at|date:"j M, g:i A" }}</dd></dl>
+  <form method="post" class="decide">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}">
+    <div class="field"><label for="resp{{ r.pk }}">Message to the customer (required if declining)</label><textarea id="resp{{ r.pk }}" name="response" rows="2" maxlength="500"></textarea></div>
+    <button class="btn btn-solid btn-small" name="decision" value="approve" data-once-text="Working...">Approve</button>
+    <button class="btn btn-danger btn-small" name="decision" value="decline">Decline</button></form></div>
+{% empty %}<p class="empty">No requests waiting.</p>{% endfor %}
+{% if recent %}<h2 class="sub-h">Recently handled</h2><div class="panel table-scroll"><table class="grid-table"><tbody>
+  {% for r in recent %}<tr><td><a class="link-gold" href="{% url 'dashboard:booking' r.booking.reference %}">{{ r.booking.reference }}</a></td><td>{{ r.get_kind_display }}</td><td><span class="pill{% if r.state == 'DECLINED' %} ps-rejected{% endif %}">{{ r.get_state_display }}</span></td><td>{{ r.handled_by|default:"-" }}</td><td>{{ r.admin_response }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

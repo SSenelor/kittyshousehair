@@ -1,0 +1,20 @@
+{% extends "bookings/wizard_base.html" %}
+{% load ui %}
+{% block step %}
+<h1 class="h1-sm">Choose a session</h1>
+<p class="lead-sm">{{ chosen_day|date:"l, j F Y" }}. The price shown includes every applicable charge.</p>
+<form method="post">{% csrf_token %}
+  <div class="sess-grid">
+    {% for c in cards %}
+    <button class="sess{% if c.selected %} sel{% endif %}" name="session" value="{{ c.s.code }}" type="submit" {% if not c.ok %}disabled{% endif %}>
+      <span class="sess-name">{{ c.s.name }}</span>
+      <span class="sess-time">Starts {{ c.s.start_time|time:"g:i A" }}</span>
+      {% if c.ok %}<span class="sess-price">{{ c.quote.total|money_short }}</span>
+        {% if c.quote.night %}<span class="sess-note">Includes {{ c.quote.night|money_short }} night surcharge</span>{% endif %}
+      {% else %}<span class="sess-note">{{ c.label }}</span>{% endif %}
+    </button>
+    {% endfor %}
+  </div>
+  <div class="step-actions"><a class="link-gold" href="{% url 'bookings:date' %}">Back</a><span></span></div>
+</form>
+{% endblock %}

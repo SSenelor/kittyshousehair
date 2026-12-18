@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Adjust photo{% endblock %}
+{% block content %}
+<p><a class="link-gold" href="{% url 'dashboard:gallery' %}">&larr; Gallery</a></p>
+<h1>Adjust photo</h1>
+<div class="panel" style="max-width:760px"><form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  {% include "dashboard/_focus_picker.html" with ratio="11" current_image=obj.image.url %}
+  <p class="help">Leave the photo field alone to keep the current picture.</p>
+  <button class="btn btn-solid" data-once-text="Saving...">Save changes</button></form></div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/focus.js' %}" defer></script>{% endblock %}

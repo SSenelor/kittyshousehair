@@ -1,0 +1,24 @@
+{% extends "bookings/wizard_base.html" %}
+{% block step %}
+<h1 class="h1-sm">Pick a date</h1>
+{% if no_resource %}<p class="msg msg-error">Online booking is not available right now. Please contact us.</p>{% endif %}
+<form method="post">{% csrf_token %}
+  <div class="cal">
+    <div class="cal-head">
+      {% if prev_month %}<a class="cal-nav" href="?m={{ prev_month|date:'Y-m' }}" aria-label="Previous month">&larr;</a>{% else %}<span class="cal-nav off">&larr;</span>{% endif %}
+      <h2>{{ month_start|date:"F Y" }}</h2>
+      {% if next_month %}<a class="cal-nav" href="?m={{ next_month|date:'Y-m' }}" aria-label="Next month">&rarr;</a>{% else %}<span class="cal-nav off">&rarr;</span>{% endif %}
+    </div>
+    <div class="cal-grid" role="grid">
+      {% for w in weekdays %}<div class="cal-dow" role="columnheader">{{ w }}</div>{% endfor %}
+      {% for week in weeks %}{% for c in week %}
+        {% if not c.in_month %}<div class="cal-cell blank"></div>
+        {% elif c.bookable %}<button class="cal-cell open{% if c.selected %} sel{% endif %}" name="date" value="{{ c.date|date:'Y-m-d' }}" type="submit" aria-label="{{ c.date|date:'l j F' }}, available">{{ c.date.day }}</button>
+        {% else %}<div class="cal-cell off {{ c.status|lower }}" aria-label="{{ c.date|date:'l j F' }}, unavailable">{{ c.date.day }}{% if c.status == "FULL" %}<small>Full</small>{% elif c.status == "BLOCKED" %}<small>Off</small>{% endif %}</div>{% endif %}
+      {% endfor %}{% endfor %}
+    </div>
+    <p class="cal-key"><span class="k open"></span>Available <span class="k full"></span>Fully booked <span class="k off"></span>Closed or unavailable</p>
+  </div>
+  <div class="step-actions"><a class="link-gold" href="{% url 'bookings:location' %}">Back</a><span class="help">We are closed on Sundays.</span></div>
+</form>
+{% endblock %}

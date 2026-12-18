@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Promotion{% endblock %}
+{% block content %}
+<p><a class="link-gold" href="{% url 'dashboard:promotions' %}">&larr; Promotions</a></p>
+<h1>{% if obj %}Edit {{ obj.code }}{% else %}New promo code{% endif %}</h1>
+<div class="panel" style="max-width:640px"><form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-solid" data-once-text="Saving...">Save</button></form></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+<h1>Alerts</h1>
+<form method="post" style="margin-bottom:14px">{% csrf_token %}<button class="btn btn-ghost btn-small" name="action" value="all">Mark all as read</button></form>
+{% for n in page %}<div class="panel notif{% if not n.read_at %} unread{% endif %}"><p class="row-line"><strong>{{ n.subject }}</strong> <small>{{ n.created_at|date:"j M, g:i A" }}</small></p>
+  <p>{{ n.body|linebreaksbr|truncatechars:400 }}</p>
+  <p>{% if n.booking %}<a class="link-gold" href="{% url 'dashboard:booking' n.booking.reference %}">Open {{ n.booking.reference }}</a>{% endif %}
+  {% if not n.read_at %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="id" value="{{ n.pk }}"><button class="link-btn" name="action" value="read">Mark read</button></form>{% endif %}</p></div>
+{% empty %}<p class="empty">No alerts yet.</p>{% endfor %}
+{% include "dashboard/_pager.html" %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block title %}{{ c.get_full_name|default:c.email }}{% endblock %}
+{% block content %}
+<p><a class="link-gold" href="{% url 'dashboard:customers' %}">&larr; Customers</a></p>
+<h1>{{ c.get_full_name|default:c.email }}{% if repeat %} <span class="pill">Repeat customer</span>{% endif %}</h1>
+<div class="two-col"><div>
+  <div class="panel"><h2>Booking history</h2><div class="table-scroll"><table class="grid-table"><thead><tr><th>Reference</th><th>Service</th><th>When</th><th>Total</th><th>Status</th></tr></thead><tbody>
+    {% for b in bookings %}<tr><td><a class="link-gold" href="{% url 'dashboard:booking' b.reference %}">{{ b.reference }}</a></td><td>{{ b.service.name }}</td><td>{{ b.date|date:"j M Y" }}, {{ b.session.name }}</td><td>{{ b.total_amount|money_short }}</td><td><span class="badge st-{{ b.status|lower }}">{{ b.get_status_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="5" class="empty">No bookings.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="panel"><h2>Payment history</h2><p class="help">Verified total: <strong>{{ paid|money }}</strong></p><div class="table-scroll"><table class="grid-table"><tbody>
+    {% for p in payments %}<tr><td>{{ p.reference }}<br><small>{{ p.booking.reference }}</small></td><td>{{ p.amount|money }}</td><td><span class="pill ps-{{ p.status|lower }}">{{ p.get_status_display }}</span></td><td>{{ p.paid_at|date:"j M Y" }}</td></tr>
+    {% empty %}<tr><td class="empty">No payments.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<div><div class="panel"><h2>Account</h2><dl class="kv"><dt>Email</dt><dd>{{ c.email }}</dd><dt>Joined</dt><dd>{{ c.date_joined|date:"j M Y" }}</dd><dt>Referral code</dt><dd>{{ p.referral_code }}</dd>
+    {% if p.referred_by %}<dt>Referred by</dt><dd>{{ p.referred_by }}</dd>{% endif %}<dt>Loyalty points</dt><dd>{{ p.loyalty_balance }}</dd></dl></div>
+  <div class="action-card"><h3>Update details</h3><form method="post">{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-solid btn-small">Save</button></form></div></div></div>
+{% endblock %}

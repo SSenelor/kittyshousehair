@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Book an appointment | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap narrow">
+    <h1 class="h1-sm">Online booking is opening soon</h1>
+    <p class="lead">We are finishing the booking system. In the meantime you can reach Kitty directly to book your slot.</p>
+    <div class="cta-row">
+      {% if biz.whatsapp_link %}<a class="btn btn-solid" href="{{ biz.whatsapp_link }}" target="_blank" rel="noopener">Book on WhatsApp</a>{% endif %}
+      {% if biz.phone %}<a class="btn btn-ghost" href="tel:{{ biz.phone }}">Call {{ biz.phone }}</a>{% endif %}
+      <a class="btn btn-ghost" href="{% url 'home' %}">Back to home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

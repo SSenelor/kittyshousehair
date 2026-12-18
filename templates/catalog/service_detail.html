@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}{{ s.name }} | {{ biz.business_name }}{% endblock %}
+{% block meta %}{{ s.name }} at {{ biz.business_name }}: {{ s.price|money_short }}, about {{ s.duration_display }}.{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap detail">
+    <div class="detail-media">
+      {% if s.image %}<img src="{{ s.image.url }}" style="{{ s.focus_css }}" alt="{{ s.name }}">{% else %}<div class="service-media big"><img class="placeholder-mark" src="{% static 'img/logo-mark.png' %}" alt=""></div>{% endif %}
+    </div>
+    <div class="detail-info">
+      <p class="service-cat"><a href="{% url 'catalog:list' %}?category={{ s.category.slug }}">{{ s.category.name }}</a></p>
+      <h1>{{ s.name }}</h1>
+      <p class="price big-price">{{ s.price|money_short }}<span>Salon price. About {{ s.duration_display }}.</span></p>
+      {% if s.description %}<p>{{ s.description|linebreaksbr }}</p>{% endif %}
+      <dl class="fees">
+        <div><dt>Night session (from 5:00 PM)</dt><dd>+ {{ biz.night_surcharge|money_short }}</dd></div>
+        <div><dt>Home service</dt><dd>+ {{ biz.home_service_surcharge|money_short }}</dd></div>
+      </dl>
+      <a class="btn btn-solid" href="{% url 'bookings:start' %}?service={{ s.slug }}">Book this style</a>
+    </div>
+  </div>
+</section>
+{% if gallery %}<section class="section tint"><div class="wrap"><div class="section-head"><h2>Recent {{ s.category.name }} work</h2></div>
+<div class="grid-gallery">{% for g in gallery %}<figure><img src="{{ g.image.url }}" style="{{ g.focus_css }}" alt="{{ g.caption|default:'Completed hairstyle' }}" loading="lazy"></figure>{% endfor %}</div></div></section>{% endif %}
+{% if related %}<section class="section"><div class="wrap"><div class="section-head"><h2>More in {{ s.category.name }}</h2></div>
+<div class="grid-services">{% for s in related %}{% include "partials/service_card.html" %}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

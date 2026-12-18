@@ -1,0 +1,11 @@
+{% load ui %}
+<table class="breakdown">
+  <tr><th scope="row">{{ service.name }}</th><td>{{ q.base|money }}</td></tr>
+  {% if q.night %}<tr><th scope="row">Night session surcharge</th><td>{{ q.night|money }}</td></tr>{% endif %}
+  {% if q.home %}<tr><th scope="row">Home service fee</th><td>{{ q.home|money }}</td></tr>{% endif %}
+  {% if q.discount %}<tr class="disc"><th scope="row">Promo {{ q.promo_code }}</th><td>- {{ q.discount|money }}</td></tr>{% endif %}
+  {% if q.loyalty_discount %}<tr class="disc"><th scope="row">Loyalty points ({{ q.points_used }})</th><td>- {{ q.loyalty_discount|money }}</td></tr>{% endif %}
+  <tr class="tot"><th scope="row">Total</th><td>{{ q.total|money }}</td></tr>
+  <tr class="dep"><th scope="row">Deposit to secure your slot</th><td>{{ q.deposit|money }}</td></tr>
+  <tr><th scope="row">Balance due at your appointment</th><td>{{ q.balance_after_deposit|money }}</td></tr>
+</table>

@@ -1,0 +1,24 @@
+{% extends "bookings/wizard_base.html" %}
+{% load ui %}
+{% block step %}
+<h1 class="h1-sm">Where would you like your service?</h1>
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.location.errors %}<p class="err">{{ form.location.errors.0 }}</p>{% endif %}
+  <div class="loc-choices">
+    <label class="pick"><input type="radio" name="location" value="SALON" {% if form.location.value != "HOME" %}checked{% endif %}>
+      <span class="pick-body"><strong>Salon service</strong><span class="meta">Visit Kitty at the salon.</span></span><span class="pick-price">No extra fee</span></label>
+    <label class="pick"><input type="radio" name="location" value="HOME" {% if form.location.value == "HOME" %}checked{% endif %}>
+      <span class="pick-body"><strong>Home service</strong><span class="meta">The stylist comes to you.</span></span><span class="pick-price">+ {{ biz_home_fee|money_short }}</span></label>
+  </div>
+  <div id="home-fields" class="home-fields" {% if form.location.value != "HOME" %}hidden{% endif %}>
+    {% for f in form.visible_fields %}{% if f.name != "location" %}
+    <div class="field{% if f.errors %} has-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+      {% for e in f.errors %}<p class="err" role="alert">{{ e }}</p>{% endfor %}</div>
+    {% endif %}{% endfor %}
+    {{ form.home_lat }}{{ form.home_lng }}
+    <button class="btn btn-ghost btn-small" type="button" id="use-location">Use my current location as a pin</button>
+    <p class="help" id="pin-status">Optional. This helps the stylist find you faster.</p>
+  </div>
+  <div class="step-actions"><a class="link-gold" href="{% url 'bookings:start' %}">Back</a><button class="btn btn-solid" type="submit">Continue</button></div>
+</form>
+{% endblock %}

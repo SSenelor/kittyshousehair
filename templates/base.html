@@ -1,0 +1,89 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ biz.business_name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta %}Book hair appointments online with {{ biz.business_name }}. Salon and home service, transparent pricing, secure your slot with a part payment.{% endblock %}">
+  <meta name="theme-color" content="#7A5F00">
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="{% url 'home' %}" aria-label="{{ biz.business_name }} home">
+      <img src="{% static 'img/logo-full.png' %}" alt="Kitty's House. Your hair fantasy is my art." width="186" height="115">
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span></button>
+    <nav id="nav" class="nav">
+      <a href="{% url 'catalog:list' %}">Services</a>
+      <a href="{% url 'catalog:gallery' %}">Gallery</a>
+      <a href="{% url 'home' %}#how">How it works</a>
+      <a href="{% url 'home' %}#contact">Contact</a>
+      {% if user.is_authenticated and user.is_staff %}<a class="nav-dash" href="{% url 'dashboard:home' %}">Dashboard</a>{% endif %}
+      {% if user.is_authenticated %}
+      <a href="{% url 'accounts:account' %}">My account</a>
+      {% else %}
+      <a href="{% url 'accounts:login' %}">Log in</a>
+      {% endif %}
+      <a class="btn btn-solid btn-small" href="{% url 'bookings:start' %}">Book an appointment</a>
+    </nav>
+  </div>
+</header>
+
+{% if messages %}
+<div class="wrap messages" role="status">
+  {% for m in messages %}<p class="msg msg-{{ m.tags }}">{{ m }}</p>{% endfor %}
+</div>
+{% endif %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer" id="contact">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="{% static 'img/logo-full-light.png' %}" alt="{{ biz.business_name }}" width="200" height="124" loading="lazy">
+      <p>{{ biz.business_name }}</p>
+    </div>
+    <div>
+      <h2 class="foot-h">Visit or call</h2>
+      <ul class="plain">
+        {% if biz.address %}<li>{{ biz.address }}</li>{% endif %}
+        {% if biz.phone %}<li><a href="tel:{{ biz.phone }}">{{ biz.phone }}</a></li>{% endif %}
+        {% if biz.email %}<li><a href="mailto:{{ biz.email }}">{{ biz.email }}</a></li>{% endif %}
+        <li>Monday to Saturday. Closed on Sundays.</li>
+      </ul>
+      {% if biz.whatsapp_link %}<a class="btn btn-light btn-small" href="{{ biz.whatsapp_link }}" target="_blank" rel="noopener">Chat on WhatsApp</a>{% endif %}
+    </div>
+    <div>
+      <h2 class="foot-h">Sessions</h2>
+      <ul class="plain">
+        <li>Morning from 8:00 AM</li>
+        <li>Afternoon from 12:00 PM</li>
+        <li>Night from 5:00 PM</li>
+      </ul>
+    </div>
+    {% if biz.instagram_url or biz.facebook_url or biz.tiktok_url or biz.snapchat_url %}<div>
+      <h2 class="foot-h">Follow</h2>
+      <ul class="plain">
+        {% if biz.instagram_url %}<li><a href="{{ biz.instagram_url }}" target="_blank" rel="noopener">Instagram</a></li>{% endif %}
+        {% if biz.facebook_url %}<li><a href="{{ biz.facebook_url }}" target="_blank" rel="noopener">Facebook</a></li>{% endif %}
+        {% if biz.tiktok_url %}<li><a href="{{ biz.tiktok_url }}" target="_blank" rel="noopener">TikTok</a></li>{% endif %}
+        {% if biz.snapchat_url %}<li><a href="{{ biz.snapchat_url }}" target="_blank" rel="noopener">Snapchat</a></li>{% endif %}
+      </ul>
+    </div>{% endif %}
+  </div>
+  <div class="wrap legal">&copy; {% now "Y" %} {{ biz.business_name }}. Prices are in Ghana Cedis (GHS).</div>
+</footer>
+<script src="{% static 'js/common.js' %}" defer></script>
+<script src="{% static 'js/site.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

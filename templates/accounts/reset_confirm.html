@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Choose a new password | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap auth-card">
+  <h1 class="h1-sm">Choose a new password</h1>
+  
+  {% if validlink|default:True %}
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button class="btn btn-solid btn-block" type="submit">Save password</button>
+  </form>
+  {% else %}<p class="msg msg-error">This reset link is invalid or has expired. <a class="link-gold" href="{% url 'accounts:reset' %}">Request a new one</a>.</p>{% endif %}
+</div></section>
+{% endblock %}

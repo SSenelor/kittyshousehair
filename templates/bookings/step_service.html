@@ -1,0 +1,16 @@
+{% extends "bookings/wizard_base.html" %}
+{% load ui %}
+{% block step %}
+<h1 class="h1-sm">Choose your service</h1>
+<form method="post">{% csrf_token %}
+  {% for c in categories %}
+  <fieldset class="pick-group"><legend>{{ c.name }}</legend>
+    {% for s in c.active_services %}
+    <label class="pick"><input type="radio" name="service" value="{{ s.slug }}" {% if wiz.service == s.slug %}checked{% endif %} required>
+      <span class="pick-body"><strong>{{ s.name }}</strong><span class="meta">{{ s.duration_display }}</span></span><span class="pick-price">{{ s.price|money_short }}</span></label>
+    {% endfor %}
+  </fieldset>
+  {% empty %}<p class="empty">No services are available to book right now.</p>{% endfor %}
+  <div class="step-actions"><span></span><button class="btn btn-solid" type="submit">Continue</button></div>
+</form>
+{% endblock %}

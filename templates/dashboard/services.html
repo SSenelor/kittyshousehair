@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% load ui %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<h1>Services and pricing</h1>
+<p><a class="btn btn-solid btn-small" href="{% url 'dashboard:service_new' %}">Add a service</a> <a class="btn btn-ghost btn-small" href="{% url 'dashboard:gallery' %}">Manage gallery</a></p>
+<div class="panel table-scroll"><table class="grid-table"><thead><tr><th>Photo</th><th>Service</th><th>Category</th><th>Price</th><th>Duration</th><th>Status</th><th>Bookings</th><th></th></tr></thead><tbody>
+  {% for s in services %}<tr><td>{% if s.image %}<img class="thumb" src="{{ s.image.url }}" style="{{ s.focus_css }}" alt="">{% else %}<span class="thumb"></span>{% endif %}</td><td><strong>{{ s.name }}</strong>{% if s.is_featured %} <small>(featured)</small>{% endif %}</td><td>{{ s.category.name }}</td><td>{{ s.price|money_short }}</td><td>{{ s.duration_display }}</td>
+    <td><span class="pill{% if not s.is_active %} ps-rejected{% endif %}">{% if s.is_active %}Active{% else %}Hidden{% endif %}</span></td><td>{{ s.booked }}</td>
+    <td class="acts"><a class="link-gold" href="{% url 'dashboard:service_edit' s.pk %}">Edit</a>
+      <form method="post" action="{% url 'dashboard:service_action' s.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="action" value="toggle"><button class="link-btn">{% if s.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>
+      <form method="post" action="{% url 'dashboard:service_action' s.pk %}" class="inline" data-confirm="Delete {{ s.name|escapejs }}? This cannot be undone.">{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="link-btn danger">Delete</button></form></td></tr>
+  {% empty %}<tr><td colspan="8" class="empty">No services yet.</td></tr>{% endfor %}</tbody></table></div>
+<div class="two-col"><div class="panel"><h2>Categories</h2>
+  {% for c in categories %}<div class="slot-row"><div class="slot-body">{{ c.name }} <small>({{ c.n }} service{{ c.n|pluralize }})</small></div>
+    <form method="post" action="{% url 'dashboard:category_action' c.pk %}" class="inline" data-confirm="Delete this category?">{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="link-btn danger">Delete</button></form></div>{% endfor %}</div>
+  <div class="panel"><h2>Add a category</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="category">{% include "partials/form_fields.html" with form=cat_form %}<button class="btn btn-ghost btn-small">Add category</button></form></div></div>
+{% endblock %}

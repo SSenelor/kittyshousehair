@@ -1,0 +1,46 @@
+{% extends "bookings/wizard_base.html" %}
+{% load ui %}
+{% block step %}
+<h1 class="h1-sm">Review your booking</h1>
+<dl class="rv">
+  <div><dt>Name</dt><dd>{{ wiz.name }}</dd></div>
+  <div><dt>Email</dt><dd>{{ wiz.email }}</dd></div>
+  <div><dt>Phone</dt><dd>{{ wiz.phone }}</dd></div>
+  <div><dt>Service</dt><dd>{{ service.name }} ({{ service.duration_display }})</dd></div>
+  <div><dt>When</dt><dd>{{ chosen_day|date:"l, j F Y" }}, {{ sess.name }} from {{ sess.start_time|time:"g:i A" }}</dd></div>
+  <div><dt>Where</dt><dd>{% if wiz.location == "HOME" %}Home service: {{ wiz.home_address }}, {{ wiz.home_area }}{% else %}At the salon{% endif %}</dd></div>
+  {% if wiz.notes %}<div><dt>Requests</dt><dd>{{ wiz.notes|linebreaksbr }}</dd></div>{% endif %}
+</dl>
+<p><a class="link-gold" href="{% url 'bookings:details' %}">Edit details</a></p>
+
+<form method="post" class="promo" novalidate>{% csrf_token %}
+  {% if wiz.promo %}
+    <p>Promo code <strong>{{ wiz.promo }}</strong> applied. <button class="link-btn" name="action" value="remove_promo">Remove</button></p>
+  {% else %}
+    <label for="promo">Promo code</label>
+    <div class="promo-row"><input id="promo" name="promo" maxlength="30" autocomplete="off"><button class="btn btn-ghost btn-small" name="action" value="promo">Apply</button></div>
+    {% if promo_error %}<p class="err" role="alert">{{ promo_error }}</p>{% endif %}
+  {% endif %}
+</form>
+
+{% if user.is_authenticated and points_balance %}
+<form method="post" class="promo" novalidate>{% csrf_token %}
+  {% if wiz.points and quote.points_used %}
+    <p>Using <strong>{{ quote.points_used }}</strong> loyalty points (saves {{ quote.loyalty_discount|money }}). <button class="link-btn" name="action" value="remove_points">Remove</button></p>
+  {% else %}
+    <label for="points">Loyalty points (you have {{ points_balance }}, each worth {{ point_value|money }})</label>
+    <div class="promo-row"><input id="points" name="points" type="number" min="1" max="{{ points_balance }}" style="text-transform:none"><button class="btn btn-ghost btn-small" name="action" value="points">Use points</button></div>
+    <p class="help">Points can cover up to half of the price.</p>
+    {% if points_error %}<p class="err" role="alert">{{ points_error }}</p>{% endif %}
+  {% endif %}
+</form>{% endif %}
+
+<div class="pay-note">
+  <p>Pay the deposit of <strong>{{ quote.deposit|money }}</strong> to secure your slot. We hold it for <strong>{{ biz.reservation_minutes }} minutes</strong> while you pay. Your booking is confirmed once we verify your payment.</p>
+</div>
+<form method="post" id="confirm-form">{% csrf_token %}
+  <input type="hidden" name="action" value="confirm">
+  <div class="step-actions"><a class="link-gold" href="{% url 'bookings:details' %}">Back</a>
+    <button class="btn btn-solid" type="submit" data-once>Hold my slot and continue to payment</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Booking {{ b.reference }} | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap detail-wrap">
+  <div>
+    <p class="service-cat">Booking reference</p>
+    <h1 class="h1-sm ref">{{ b.reference }}</h1>
+    <p><span class="badge st-{{ b.status|lower }}">{{ b.get_status_display }}</span></p>
+
+    {% if b.status == "CONFIRMED" or b.status == "COMPLETED" %}
+    <div class="ok-box"><p><strong>Your booking is confirmed.</strong>
+      {% if b.balance_due %}The outstanding balance of {{ b.balance_due|money }} is payable at your appointment.{% else %}It is paid in full.{% endif %}</p>
+      <p><a class="link-gold" href="{% url 'payments:confirmation' b.reference %}" target="_blank">Download booking confirmation (PDF)</a></p></div>
+    {% elif holding %}
+    <div class="hold-box" data-expires="{{ b.reserved_until|date:'c' }}">
+      <p><strong>Your slot is held.</strong> Please pay the deposit of {{ b.deposit_required|money }} and submit your payment reference before <strong>{{ b.reserved_until|date:"g:i A, j F" }}</strong>.
+      Time left: <span id="countdown" aria-live="off">{{ biz.reservation_minutes }} min</span></p>
+    </div>
+    {% elif awaiting %}
+    <div class="hold-box"><p><strong>We are verifying your payment.</strong> Your slot stays held while we check. We will email you as soon as it is confirmed.</p></div>
+    {% elif lapsed %}
+    <p class="msg msg-error">The payment window for this booking has ended and the slot was released. <a class="link-gold" href="{% url 'bookings:start' %}">Book again</a>.</p>
+    {% endif %}
+
+    {% if info_payment %}
+    <div class="hold-box"><p><strong>We need a little more information.</strong> {{ info_payment.admin_message }}</p></div>
+    {% endif %}
+
+    {% if pay_form %}
+    <div class="pay-instr">
+      <h2>{% if info_payment %}Update your payment details{% elif b.deposit_satisfied %}Pay your balance{% else %}Pay your deposit{% endif %}</h2>
+      <ul class="plain">
+        {% if biz.momo_number %}<li><strong>{{ biz.momo_network|default:"Mobile Money" }}:</strong> {{ biz.momo_number }}{% if biz.momo_account_name %} ({{ biz.momo_account_name }}){% endif %}</li>{% endif %}
+        {% if biz.bank_account_number %}<li><strong>{{ biz.bank_name }}:</strong> {{ biz.bank_account_number }}{% if biz.bank_account_name %} ({{ biz.bank_account_name }}){% endif %}</li>{% endif %}
+        <li>Use <strong>{{ b.reference }}</strong> as your payment reference or narration.</li>
+        {% if biz.payment_instructions %}<li>{{ biz.payment_instructions }}</li>{% endif %}
+      </ul>
+      <p class="help">After paying, enter the details below. Your booking is confirmed once we verify the payment.</p>
+      <form method="post" enctype="multipart/form-data" novalidate class="pay-form">{% csrf_token %}
+        {% include "partials/form_fields.html" with form=pay_form %}
+        <button class="btn btn-solid" type="submit" data-once-text="Sending...">Submit payment details</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if pol.live or b.status == "COMPLETED" %}
+    <p class="self-actions">
+      {% if pol.live %}<a class="link-gold" href="{% url 'bookings:cancel' b.reference %}">Cancel booking</a>
+      {% if b.status != "RESERVED" %}<a class="link-gold" href="{% url 'bookings:change' b.reference %}">Request a change of date or session</a>{% endif %}{% endif %}
+      {% if b.status == "COMPLETED" %}<a class="link-gold" href="{% url 'bookings:review' b.reference %}">Leave a review</a>{% endif %}
+    </p>
+    {% endif %}
+    {% for r in open_requests %}<div class="hold-box"><p><strong>{{ r.get_kind_display }} request sent.</strong> We will reply shortly.</p></div>{% endfor %}
+    {% if payments %}
+    <h2 class="sub-h">Payments</h2>
+    <div class="table-scroll"><table class="grid-table">
+      <thead><tr><th>Reference</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+      <tbody>{% for p in payments %}
+        <tr><td>{{ p.reference }}<br><small>{{ p.paid_at|date:"j M Y, g:i A" }}</small></td>
+          <td>{% if p.status == "VERIFIED" %}{{ p.counted_amount|money }}{% else %}{{ p.amount|money }}{% endif %}</td>
+          <td><span class="pill ps-{{ p.status|lower }}">{{ p.get_status_display }}</span>{% if p.status == "REJECTED" and p.admin_message %}<br><small>{{ p.admin_message }}</small>{% endif %}</td>
+          <td>{% if p.status == "VERIFIED" %}<a class="link-gold" href="{% url 'payments:receipt' b.reference p.pk %}" target="_blank">Receipt</a>{% endif %}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% endif %}
+
+    <dl class="rv">
+      <div><dt>Service</dt><dd>{{ b.service.name }}</dd></div>
+      <div><dt>When</dt><dd>{{ b.date|date:"l, j F Y" }}, {{ b.session.name }} from {{ b.session.start_time|time:"g:i A" }}</dd></div>
+      <div><dt>Where</dt><dd>{% if b.location_type == "HOME" %}Home service: {{ b.home_address }}, {{ b.home_area }}{% else %}At the salon{% endif %}</dd></div>
+      <div><dt>Name</dt><dd>{{ b.customer_name }}</dd></div>
+      <div><dt>Contact</dt><dd>{{ b.customer_email }}, {{ b.customer_phone }}</dd></div>
+    </dl>
+  </div>
+  <aside class="wiz-side">
+    <h2>Payment summary</h2>
+    <table class="breakdown">
+      <tr><th scope="row">{{ b.service.name }}</th><td>{{ b.base_price|money }}</td></tr>
+      {% if b.night_surcharge %}<tr><th scope="row">Night session surcharge</th><td>{{ b.night_surcharge|money }}</td></tr>{% endif %}
+      {% if b.home_surcharge %}<tr><th scope="row">Home service fee</th><td>{{ b.home_surcharge|money }}</td></tr>{% endif %}
+      {% if b.discount %}<tr class="disc"><th scope="row">Discount</th><td>- {{ b.discount|money }}</td></tr>{% endif %}
+      <tr class="tot"><th scope="row">Total</th><td>{{ b.total_amount|money }}</td></tr>
+      <tr class="dep"><th scope="row">Deposit required</th><td>{{ b.deposit_required|money }}</td></tr>
+      <tr><th scope="row">Paid and verified</th><td>{{ b.amount_paid|money }}</td></tr>
+      <tr class="tot"><th scope="row">Outstanding balance</th><td>{{ b.balance_due|money }}</td></tr>
+    </table>
+    {% if b.balance_due == 0 and b.amount_paid %}<p class="help"><strong>Paid in full.</strong></p>{% endif %}
+    {% if biz.whatsapp_link %}<p class="help">Need help? <a class="link-gold" href="{{ biz.whatsapp_link }}" target="_blank" rel="noopener">Chat on WhatsApp</a></p>{% endif %}
+  </aside>
+</div></section>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/booking.js' %}" defer></script>{% endblock %}

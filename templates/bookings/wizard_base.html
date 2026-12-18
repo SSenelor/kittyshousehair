@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Book an appointment | {{ biz.business_name }}{% endblock %}
+{% block content %}
+<section class="section wiz">
+  <div class="wrap">
+    <ol class="stepper" aria-label="Booking progress">
+      {% for n, label, done, current in stepper %}<li class="{% if done %}done{% endif %}{% if current %} current{% endif %}"{% if current %} aria-current="step"{% endif %}><span>{{ n }}</span>{{ label }}</li>{% endfor %}
+    </ol>
+    <div class="wiz-grid">
+      <div class="wiz-main">{% block step %}{% endblock %}</div>
+      <aside class="wiz-side" aria-label="Your booking so far">
+        <h2>Your booking</h2>
+        {% if service %}
+        <dl class="mini">
+          <dt>Service</dt><dd>{{ service.name }}</dd>
+          {% if wiz.location %}<dt>Location</dt><dd>{% if wiz.location == "HOME" %}Home service{% else %}Salon{% endif %}</dd>{% endif %}
+          {% if chosen_day %}<dt>Date</dt><dd>{{ chosen_day|date:"l, j F Y" }}</dd>{% endif %}
+          {% if sess %}<dt>Session</dt><dd>{{ sess.name }}, {{ sess.start_time|time:"g:i A" }}</dd>{% endif %}
+        </dl>
+        {% if quote %}{% include "partials/breakdown.html" with q=quote %}{% else %}<p class="help">Price from {{ service.price|money_short }}. The full breakdown appears once you choose a session.</p>{% endif %}
+        {% else %}<p class="help">Choose a service to begin.</p>{% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/booking.js' %}" defer></script>{% endblock %}

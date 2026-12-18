@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<h1>Calendar</h1>
+{% if no_resource %}<p class="msg msg-error">No bookable resource is configured.</p>{% endif %}
+<div class="cal-bar">
+  <div class="tabs">
+    <a class="chip{% if view == 'month' %} on{% endif %}" href="?view=month&date={{ anchor|date:'Y-m-d' }}">Month</a>
+    <a class="chip{% if view == 'week' %} on{% endif %}" href="?view=week&date={{ anchor|date:'Y-m-d' }}">Week</a>
+    <a class="chip{% if view == 'day' %} on{% endif %}" href="?view=day&date={{ anchor|date:'Y-m-d' }}">Day</a></div>
+  <div class="cal-nav-row"><a class="chip" href="?view={{ view }}&date={{ prev|date:'Y-m-d' }}">&larr;</a><strong>{{ title }}</strong><a class="chip" href="?view={{ view }}&date={{ next|date:'Y-m-d' }}">&rarr;</a>
+    <a class="chip" href="?view={{ view }}&date={{ today|date:'Y-m-d' }}">Today</a></div>
+</div>
+
+{% if view == "month" %}
+<div class="panel acal">
+  <div class="acal-grid">{% for w in weekdays %}<div class="acal-dow">{{ w }}</div>{% endfor %}
+  {% for week in weeks %}{% for c in week %}
+    <a class="acal-cell{% if not c.in_month %} out{% endif %}{% if c.today %} today{% endif %}{% if c.closed %} closed{% endif %}{% if c.blocked_all %} blocked{% endif %}" href="?view=day&date={{ c.date|date:'Y-m-d' }}">
+      <span class="d">{{ c.date.day }}</span>
+      {% for s in c.slots %}{% if s.booking %}<span class="chipb st-{{ s.booking.status|lower }}" title="{{ s.booking.customer_name }}">{{ s.session.name|slice:":1" }} {{ s.booking.customer_name|truncatechars:9 }}</span>
+      {% elif s.block and not c.blocked_all %}<span class="chipb off">{{ s.session.name|slice:":1" }} off</span>{% endif %}{% endfor %}
+      {% if c.blocked_all %}<span class="chipb off">Day off</span>{% elif c.closed %}<span class="chipb off">Closed</span>{% endif %}
+    </a>{% endfor %}{% endfor %}</div>
+  <p class="help">M = morning, A = afternoon, N = night. Click a day for details.</p>
+</div>
+{% elif view == "week" %}
+<div class="panel table-scroll"><table class="grid-table wk"><thead><tr><th></th>{% for d in days %}<th><a class="link-gold" href="?view=day&date={{ d.date|date:'Y-m-d' }}">{{ d.date|date:"D j M" }}</a></th>{% endfor %}</tr></thead><tbody>
+  {% for r in rows %}<tr><th>{{ r.session.name }}<br><small>{{ r.session.start_time|time:"g:i A" }}</small></th>
+    {% for c in r.cells %}<td class="{% if c.booking %}has{% elif c.block %}off{% elif c.closed %}closed{% endif %}">
+      {% if c.booking %}<a href="{% url 'dashboard:booking' c.booking.reference %}">{{ c.booking.customer_name|truncatechars:14 }}</a><br><small>{{ c.booking.service.name|truncatechars:16 }}<br>{{ c.booking.get_status_display }}</small>
+      {% elif c.block %}<small>Blocked{% if c.block.reason %}: {{ c.block.reason }}{% endif %}</small>{% elif c.closed %}<small>Closed</small>{% else %}<small class="dim">Open</small>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% else %}
+{% for d in days %}<div class="panel"><h2>{{ d.date|date:"l j F" }}</h2>
+  {% for s in d.slots %}<div class="slot-row">
+    <div class="slot-time"><strong>{{ s.session.name }}</strong><br><small>{{ s.session.start_time|time:"g:i A" }}</small></div>
+    <div class="slot-body">
+      {% if s.booking %}<a class="link-gold" href="{% url 'dashboard:booking' s.booking.reference %}">{{ s.booking.reference }}</a> {{ s.booking.customer_name }}, {{ s.booking.service.name }} {% if s.booking.location_type == "HOME" %}(home){% endif %} <span class="badge st-{{ s.booking.status|lower }}">{{ s.booking.get_status_display }}</span>
+      {% elif s.block %}<span class="pill ps-rejected">Blocked</span> {{ s.block.reason }}
+        <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="reopen"><input type="hidden" name="block_id" value="{{ s.block.pk }}"><input type="hidden" name="day" value="{{ d.date|date:'Y-m-d' }}"><button class="link-btn">Reopen this day</button></form>
+      {% elif s.closed %}<span class="dim">Closed day</span>
+      {% else %}<span class="dim">Open</span>{% if not s.past %}
+        <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="block"><input type="hidden" name="date_from" value="{{ d.date|date:'Y-m-d' }}"><input type="hidden" name="date_to" value="{{ d.date|date:'Y-m-d' }}"><input type="hidden" name="session" value="{{ s.session.pk }}"><input type="hidden" name="reason" value="Blocked by admin"><button class="link-btn">Block this session</button></form>{% endif %}{% endif %}
+    </div></div>{% endfor %}</div>{% endfor %}
+{% endif %}
+
+<div class="two-col">
+  <div class="panel"><h2>Block dates or sessions</h2>
+    <p class="help">Use for holidays, vacations or time off. A slot with a live booking cannot be blocked until you cancel or reschedule that booking.</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="block">{% include "partials/form_fields.html" with form=block_form %}<button class="btn btn-solid" data-once-text="Blocking...">Block</button></form></div>
+  <div class="panel"><h2>Current and upcoming blocks</h2>
+    {% for b in upcoming_blocks %}<div class="slot-row"><div class="slot-body"><strong>{% if b.date_from == b.date_to %}{{ b.date_from|date:"D j M Y" }}{% else %}{{ b.date_from|date:"j M" }} to {{ b.date_to|date:"j M Y" }}{% endif %}</strong>, {% if b.session %}{{ b.session.name }}{% else %}whole day{% endif %}{% if b.reason %} <small>({{ b.reason }})</small>{% endif %}</div>
+      <form method="post" class="inline" data-confirm="Reopen these dates for booking?">{% csrf_token %}<input type="hidden" name="action" value="reopen"><input type="hidden" name="block_id" value="{{ b.pk }}"><button class="link-btn">Reopen all</button></form></div>
+    {% empty %}<p class="empty">Nothing blocked.</p>{% endfor %}</div>
+</div>
+{% endblock %}

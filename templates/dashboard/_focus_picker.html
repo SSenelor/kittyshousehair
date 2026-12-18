@@ -1,0 +1,22 @@
+{# Photo positioning. Needs: form (with focus_x, focus_y), ratio ("43" card or "11" square), current_image (url or empty) #}
+<fieldset class="focus-picker" data-focus-picker>
+  <legend>Choose which part of the photo shows</legend>
+  <p class="help">Click or drag on the photo to pick the most important spot (a face, a finished style). Cards and tiles are cropped to a fixed shape, and they will keep this spot in view.</p>
+  <div class="fp-layout">
+    <div class="fp-stage{% if not current_image %} empty{% endif %}">
+      <img src="{{ current_image }}" alt="Click to choose the visible part of the photo" draggable="false">
+      <span class="fp-dot" aria-hidden="true"></span>
+      <p class="fp-empty">Choose a photo above to position it.</p>
+    </div>
+    <div class="fp-previews">
+      <p class="help">How it will look</p>
+      <div class="fp-preview r{{ ratio }}"><img src="{{ current_image }}" alt=""></div>
+      {% if ratio == "43" %}<div class="fp-preview wide"><img src="{{ current_image }}" alt=""></div>{% endif %}
+    </div>
+  </div>
+  <div class="fp-sliders">
+    <div class="field"><label for="{{ form.focus_x.id_for_label }}">{{ form.focus_x.label }}</label>{{ form.focus_x }}</div>
+    <div class="field"><label for="{{ form.focus_y.id_for_label }}">{{ form.focus_y.label }}</label>{{ form.focus_y }}</div>
+    {% for e in form.focus_x.errors %}<p class="err">{{ e }}</p>{% endfor %}{% for e in form.focus_y.errors %}<p class="err">{{ e }}</p>{% endfor %}
+  </div>
+</fieldset>

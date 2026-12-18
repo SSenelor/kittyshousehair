@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Business settings</h1>
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<p class="msg msg-error">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  {% for title, fields in groups %}<div class="panel"><h2>{{ title }}</h2><div class="settings-grid">
+    {% for f in fields %}<div class="field{% if f.errors %} has-error{% endif %}{% if f.field.widget.input_type == 'checkbox' %} check{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+      {% if f.help_text %}<p class="help">{{ f.help_text }}</p>{% endif %}{% for e in f.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>{% endfor %}</div></div>{% endfor %}
+  <div class="panel"><h2>Session start times</h2>{{ formset.management_form }}
+    {% if formset.non_form_errors %}<p class="err">{{ formset.non_form_errors|join:" " }}</p>{% endif %}
+    <div class="settings-grid">{% for f in formset %}{{ f.id }}<div class="field"><label for="{{ f.start_time.id_for_label }}">{{ f.instance.name }}</label>{{ f.start_time }}{% for e in f.start_time.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>{% endfor %}</div>
+    <p class="help">Changing a start time affects the time shown for existing bookings in that session.</p></div>
+  <button class="btn btn-solid" type="submit" data-once-text="Saving...">Save settings</button>
+</form>
+{% endblock %}
